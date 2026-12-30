@@ -24,7 +24,10 @@ The local executable and Python runtime used during the original run live in `.l
 - `qlearning_kqk.py` trains, evaluates, and exports tabular policies.
 - `report.pdf` is the typeset exam report.
 - `report.md` is the editable text source of the report.
+- `rapport_fr.pdf` and `rapport_fr.md` are the French report and editable source.
 - `build_pdf.py` rebuilds the PDF from the Markdown source.
+
+Rebuild the French PDF with `python build_pdf.py --source rapport_fr.md --output rapport_fr.pdf --french`.
 - `results/`, `results_reward_v2/`, `results_potential_v3/`, and `results_symmetry_v4/` preserve all four experiments.
 - Each run includes its summary, game level CSVs, and compressed learned Q tables at saved checkpoints.
 - `results_potential_v3/training_positions.json` and `results_symmetry_v4/training_positions.json` record the fixed training banks.

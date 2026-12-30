@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import re
+import argparse
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -40,11 +41,12 @@ def prepare_inline(text: str) -> str:
     return text
 
 
-def math_text(text: str) -> str:
+def math_text(text: str, french=False) -> str:
     if "Q_{t+1}" in text:
         return "Q_new(s, a) = Q(s, a) + alpha [r + gamma max_a' Q(s', a') − Q(s, a)]"
     if "F(s,s')" in text:
-        return "F(s, s′) = γ Φ(s′) − Φ(s), with Φ(s) = −0.10 d_edge(k_B) − 0.05 d_K(k_W, k_B)"
+        bridge = "avec" if french else "with"
+        return f"F(s, s′) = γ Φ(s′) − Φ(s), {bridge} Φ(s) = −0,10 d_bord(k_B) − 0,05 d_R(k_W, k_B)" if french else f"F(s, s′) = γ Φ(s′) − Φ(s), {bridge} Φ(s) = −0.10 d_edge(k_B) − 0.05 d_K(k_W, k_B)"
     if "s=(k_W" in text:
         return "s = (k_W, q_W, k_B)"
     replacements = {
@@ -54,6 +56,8 @@ def math_text(text: str) -> str:
         r"\Phi": "Φ",
         r"\max": "max",
         r"\in": "∈",
+        r"\mid": "|",
+        r"\ldots": "…",
         r"\,": " ",
         r"\;": " ",
         "_{t+1}": "ₜ₊₁",
@@ -67,25 +71,28 @@ def math_text(text: str) -> str:
     }
     for old, new in replacements.items():
         text = text.replace(old, new)
+    text = re.sub(r"_\{([^}]+)\}", r"\1", text)
+    text = text.replace("_", "")
     text = text.replace("\\(", "").replace("\\)", "").replace("\\[", "").replace("\\]", "")
     text = text.replace("\\left", "").replace("\\right", "").replace("\\", "")
     return text.strip()
 
 
-def header_footer(canvas, doc):
+def header_footer(canvas, doc, french=False):
     canvas.saveState()
     canvas.setStrokeColor(colors.HexColor("#D9E1EA"))
     canvas.setLineWidth(0.5)
     canvas.line(doc.leftMargin, letter[1] - 0.48 * inch, letter[0] - doc.rightMargin, letter[1] - 0.48 * inch)
     canvas.setFont("Times", 8.5)
     canvas.setFillColor(colors.HexColor("#526273"))
-    canvas.drawString(doc.leftMargin, letter[1] - 0.37 * inch, "Project 15 RL1a  |  KQK Q-learning experiment")
+    label = "Projet 15 RL1a  |  Expérience Q-learning KQK" if french else "Project 15 RL1a  |  KQK Q-learning experiment"
+    canvas.drawString(doc.leftMargin, letter[1] - 0.37 * inch, label)
     canvas.line(doc.leftMargin, 0.48 * inch, letter[0] - doc.rightMargin, 0.48 * inch)
     canvas.drawRightString(letter[0] - doc.rightMargin, 0.31 * inch, f"Page {doc.page}")
     canvas.restoreState()
 
 
-def main() -> None:
+def main(source=SOURCE, output=OUTPUT, french=False) -> None:
     pdfmetrics.registerFont(TTFont("Times", r"C:\Windows\Fonts\times.ttf"))
     pdfmetrics.registerFont(TTFont("Times-Bold", r"C:\Windows\Fonts\timesbd.ttf"))
     pdfmetrics.registerFont(TTFont("Times-Italic", r"C:\Windows\Fonts\timesi.ttf"))
@@ -121,13 +128,13 @@ def main() -> None:
     table_head = ParagraphStyle("TableHead", parent=table_cell, fontName="Times-Bold", textColor=colors.white)
 
     document = SimpleDocTemplate(
-        str(OUTPUT), pagesize=letter, leftMargin=0.82 * inch, rightMargin=0.82 * inch,
+        str(output), pagesize=letter, leftMargin=0.82 * inch, rightMargin=0.82 * inch,
         topMargin=0.68 * inch, bottomMargin=0.68 * inch,
-        title="Tabular Q-learning for the King and Queen versus King Chess Endgame",
+        title="Q-learning tabulaire pour la finale roi et dame contre roi" if french else "Tabular Q-learning for the King and Queen versus King Chess Endgame",
         author="Zakaria and Ibrahim",
         subject="Project 15 RL1a experimental report",
     )
-    lines = SOURCE.read_text(encoding="utf-8").splitlines()
+    lines = source.read_text(encoding="utf-8").splitlines()
     story = []
     i = 0
     while i < len(lines):
@@ -143,7 +150,7 @@ def main() -> None:
                 i += 1
             if i < len(lines):
                 parts.append(lines[i].strip())
-            story.append(Paragraph(escape(math_text(" ".join(parts))), formula))
+            story.append(Paragraph(escape(math_text(" ".join(parts), french)), formula))
             i += 1
             continue
         if line.startswith("|"):
@@ -181,7 +188,7 @@ def main() -> None:
         elif line.startswith("### "):
             story.append(Paragraph(prepare_inline(line[4:]), h2))
         else:
-            content = re.sub(r"\\\((.*?)\\\)", lambda m: math_text(m.group(1)), line)
+            content = re.sub(r"\\\((.*?)\\\)", lambda m: math_text(m.group(1), french), line)
             paragraph = Paragraph(prepare_inline(content), body)
             if line.startswith("**") and line.endswith("**"):
                 story.append(Paragraph(prepare_inline(content), metadata))
@@ -189,9 +196,14 @@ def main() -> None:
                 story.append(paragraph)
         i += 1
 
-    document.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
-    print(OUTPUT)
+    document.build(story, onFirstPage=lambda canvas, doc: header_footer(canvas, doc, french), onLaterPages=lambda canvas, doc: header_footer(canvas, doc, french))
+    print(output)
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", type=Path, default=SOURCE)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--french", action="store_true")
+    arguments = parser.parse_args()
+    main(arguments.source, arguments.output, arguments.french)
