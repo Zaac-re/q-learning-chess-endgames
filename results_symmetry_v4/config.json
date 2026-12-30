@@ -1,0 +1,34 @@
+{
+  "engine": "C:\\Users\\zakar\\Desktop\\project chess\\qlearning_chess\\.local\\stockfish\\stockfish\\stockfish-windows-x86-64-avx2.exe",
+  "engine_id": {
+    "name": "Stockfish 17.1",
+    "author": "the Stockfish developers (see AUTHORS file)"
+  },
+  "episodes_per_seed": 3000,
+  "seeds": [
+    7,
+    21,
+    42
+  ],
+  "checkpoints": [
+    100,
+    500,
+    1500,
+    3000
+  ],
+  "eval_games_per_seed": 40,
+  "training_positions_per_seed": 12,
+  "search_depth_plies": 4,
+  "train_skill_level": 5,
+  "eval_skill_levels": [
+    5,
+    10
+  ],
+  "alpha": 0.15,
+  "gamma": 0.98,
+  "epsilon_schedule": "linear: 1.0 -> 0.05 across episodes",
+  "reward": "+1 checkmate, 0 draw, -1 checkmated, 0 per nonterminal White decision",
+  "potential_shaping": "F(s,s')=gamma*Phi(s')-Phi(s); Phi=-0.10*black_king_edge_distance-0.05*white_black_king_Chebyshev_distance",
+  "state": "D4-canonicalized (white king, white queen, black king) squares, White to move",
+  "opponent": "Stockfish, configured skill level, fixed search depth; one engine thread"
+}

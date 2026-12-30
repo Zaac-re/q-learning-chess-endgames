@@ -1,29 +1,39 @@
-# Q-learning for chess endgames — progress checkpoint
+# Q-learning for chess endgames (KQK)
 
-This is an intentionally incomplete checkpoint for project 15, RL1a. It contains a tabular Q-learning prototype for **king and queen versus king (KQK)**, a short project report, and an experiment plan. It does not claim that the agent has solved chess endgames. The next stage—especially how to extend the project to king + queen vs. king + pawn—is left open for discussion with the teacher.
+This repository contains the complete practical study for project 15 RL1a: a tabular Q-learning agent for king and queen versus king (KQK), trained while Black is controlled by Stockfish. It includes the experiment code, raw game-level results, learned tables, and a detailed report. The findings show where this small tabular method succeeds and where it fails to generalize.
 
-## Run the prototype
+## Main results
 
-Requires Python 3.10+ and `python-chess`:
+Four experiment versions used three independent seeds. The final versions trained for up to 3,000 episodes per seed and evaluated Stockfish at skill levels 5 and 10. A pilot showed that a step penalty made quick draws attractive, so later runs removed it. A shaped run added a potential based progress reward; the last run also canonicalized states and actions under board symmetries. The final symmetry aware agent checkmated Stockfish in 0 of 120 held out games at each skill level. It drew every game, and did no better than the random legal move baseline. The report explains the failures and limitations; all run summaries and game level CSVs are included.
+
+## Run
+
+Requires Python 3.10+ and a local Stockfish executable. The default engine path is for the Windows x86-64 AVX2 Stockfish 17.1 release used in this experiment. Download a compatible build from [official Stockfish releases](https://github.com/official-stockfish/Stockfish/releases) and pass its path with `--engine` if it is elsewhere.
 
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python qlearning_kqk.py --episodes 20000 --eval-games 500 --seed 7
+python qlearning_kqk.py --episodes 3000 --seeds 7 21 42 --checkpoints 100 500 1500 3000 --eval-per-seed 40 --training-bank-size 12 --depth 4 --train-skill 5 --eval-skills 5 10 --draw-reward 0 --step-reward 0 --potential-shaping --out results_reproduced
 ```
 
-The program trains White's tabular Q-table from randomly generated legal KQK positions. Black replies with a uniformly random legal move. It then reports wins, draws, losses, and average plies over fresh positions against the same random-opponent baseline. It saves the learned table and evaluation summary in the current directory. These results measure performance against this specific opponent; they do **not** prove optimal play or success against a strong chess engine.
+The local executable and Python runtime used during the original run live in `.local/` and `.runtime/`; these are ignored by Git and are not part of the public repository. The Python dependency is declared in `requirements.txt`.
 
-For a quick run, lower `--episodes` (for example, `1000`). A small run is only a smoke check, not evidence of learning convergence.
+## Contents
 
-## Files
+- `qlearning_kqk.py` trains, evaluates, and exports tabular policies.
+- `report.pdf` is the typeset exam report.
+- `report.md` is the editable text source of the report.
+- `build_pdf.py` rebuilds the PDF from the Markdown source.
+- `results/`, `results_reward_v2/`, `results_potential_v3/`, and `results_symmetry_v4/` preserve all four experiments.
+- Each run includes its summary, game level CSVs, and compressed learned Q tables at saved checkpoints.
+- `results_potential_v3/training_positions.json` and `results_symmetry_v4/training_positions.json` record the fixed training banks.
+- `requirements.txt` lists `python-chess`.
 
-- `qlearning_kqk.py` — environment sampling, tabular Q-learning, evaluation, and saved outputs.
-- `progress_report.md` — checkpoint report and remaining work.
-- `requirements.txt` — the prototype dependency.
+## Method at a glance
 
-## Scope boundary
+White is the learner. A state records the squares of the white king, white queen, and black king, with White to move. The action set is restricted to legal moves. One Q transition contains a White move and one Stockfish reply. Stockfish uses one thread, a 64 MB hash, fixed search depth, and a documented skill setting. The final reward uses checkmate as the objective and optionally adds the potential-based shaping term explained in the report.
 
-The supplied assignment asks for practical work on simple chess endings, discussion of limitations, and possible proposals for more complex endings. This checkpoint implements only a first KQK baseline. It intentionally leaves the KQK-versus-pawn extension, comparisons of reward designs/opponents, and optional deep Q-learning for the next project stage.
+## License and Stockfish
 
+The project code is provided under the MIT License in `LICENSE`. Stockfish is a separate GPL-3.0 project; this repository does not include its executable. Obtain Stockfish from its official release page and follow its license and source availability requirements.
