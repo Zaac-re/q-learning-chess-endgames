@@ -1,7 +1,7 @@
 # Q-learning tabulaire pour la finale d’échecs roi et dame contre roi
 
 **Projet 15 RL1a**  
-**Auteurs :** Zakaria et Ibrahim  
+**Auteurs :** Zakaria et Abdrahim  
 **Date :** novembre 2026
 
 ## Résumé

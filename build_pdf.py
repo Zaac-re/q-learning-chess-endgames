@@ -131,7 +131,7 @@ def main(source=SOURCE, output=OUTPUT, french=False) -> None:
         str(output), pagesize=letter, leftMargin=0.82 * inch, rightMargin=0.82 * inch,
         topMargin=0.68 * inch, bottomMargin=0.68 * inch,
         title="Q-learning tabulaire pour la finale roi et dame contre roi" if french else "Tabular Q-learning for the King and Queen versus King Chess Endgame",
-        author="Zakaria and Ibrahim",
+        author="Zakaria and Abdrahim",
         subject="Project 15 RL1a experimental report",
     )
     lines = source.read_text(encoding="utf-8").splitlines()

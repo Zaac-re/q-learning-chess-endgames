@@ -1,7 +1,7 @@
 # Tabular Q-learning for the King and Queen versus King Chess Endgame
 
 **Project 15 RL1a**  
-**Authors:** Zakaria and Ibrahim  
+**Authors:** Zakaria and Abdrahim  
 **Date:** November 2026
 
 ## Abstract
